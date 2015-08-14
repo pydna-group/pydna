@@ -29,7 +29,7 @@ pydna
     :alt: Downloads
 
 .. image:: https://img.shields.io/github/stars/BjornFJohansson/pydna.svg
-    :target: https://github.com/BjornFJohansson/pydna
+    :target: https://github.com/BjornFJohansson/pydna/stargazers
     :alt: Github stars
     
 .. image:: https://img.shields.io/pypi/dm/pydna.png
