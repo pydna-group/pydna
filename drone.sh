@@ -46,11 +46,11 @@ then
     conda install -yq conda-build anaconda-client
     if [ "$branch" = "py2" ]
     then
-        conda create -q -n    pydnabuild python=2.7
+        conda create -q -y -n pydnabuild python=2.7
         conda create -q -y -n pipbuild   python=2.7
     elif [ "$branch" = "py3" ]||[ "$branch" = "py3dev" ]
     then
-        conda create -q -n    pydnabuild python=3.5
+        conda create -q -y -n pydnabuild python=3.5
         conda create -q -y -n pipbuild   python=3.5
     fi
     source activate pydnabuild
@@ -59,9 +59,12 @@ then
     conda info -a
     conda build .
     source activate pipbuild
-    conda install -y -q -c conda-forge pandoc=1.18
-    pandoc --from=markdown --to=rst --output=README.rst README.md
+    #conda install -y -q -c conda-forge pandoc=1.18
+    #pandoc --from=markdown --to=rst --output=README.rst README.md
+    #git add README.rst
+    #git commit -m "processed README.md -->"
     conda upgrade pip -yq
+    pip install twine
     python setup.py build sdist --formats=gztar,zip bdist_wheel
     re_final="^[0-9]\.[0-9]\.[0-9]$"
     re_alpha="^[0-9]\.[0-9]\.[0-9]a[0-999]$"
@@ -70,7 +73,7 @@ then
         echo "Release tag indicate Final release"
         echo "deploy to pypi and anaconda.org"
         echo "this is only done from the py3 branch"
-        anaconda -q -t $TOKEN upload $pth
+        anaconda -t $TOKEN upload $pth
         python setup.py register
         twine upload dist/* --skip-existing        
     elif  [[ $tagname =~ $re_alpha ]]||[ "$branch" = "py3dev" ]
@@ -78,9 +81,9 @@ then
         echo "Release tag indicate Alpha release"
         echo "deploy to testpypi and anaconda.org with label 'test'"
         echo "this is only done from the py3dev branch"
-        anaconda -q -t $TOKEN upload $pth --label test
-        python setup.py register -r pypitest
-        twine upload -r pypitest dist/* --skip-existing
+        anaconda -t $TOKEN upload $pth --label test --force
+        python setup.py register -r testpypi
+        twine upload -r testpypi dist/*
     else
         echo "Release tag was not recognized"
         echo "or branch was not py3 or py3dev"
@@ -90,7 +93,7 @@ else
     echo "Commit not tagged"
     echo "No build or install, only run test suite"
     echo "create test environment"
-    conda env create -f environment.yml -q
+    conda env create -f test_environment.yml -q
     source activate testenv
     python run_test.py
 fi
