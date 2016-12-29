@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-__version__ = "1.0.3"
+__version__ = "1.0.4"
 
 print('''
 
@@ -9,7 +9,10 @@ This script automatically builds, converts and uploads conda packages.
 
 It is meant to be placed in the same folder as the meta.yaml
 ''')
-from termcolor import colored
+try:
+    from termcolor import colored
+except ImportError:
+    def colored(text, color): return text
 import subprocess
 import pathlib
 
