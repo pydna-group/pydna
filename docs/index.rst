@@ -1,5 +1,5 @@
 Welcome to Pydna's documentation!
-=================================
+===============================
 
 
 Module contents
