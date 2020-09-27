@@ -5,7 +5,7 @@ import os
 import logging
 import tempfile
 import pytest
-import pathlib
+#import pathlib
 
 def main():
 
@@ -14,26 +14,26 @@ def main():
     os.environ["pydna_config_dir"] = tempfile.mkdtemp(prefix="pydna_config_dir_")
     os.environ["pydna_loglevel"] = str(logging.DEBUG)
 
-    from pydna import __file__ as pydnainit
+    #from pydna import __file__ as pydnainit
 
-    doctestdir = str(pathlib.Path(pydnainit).parent)
+    #doctestdir = str(pathlib.Path(pydnainit).parent)
 
     args = [ "tests",
-             doctestdir,
-             "--capture=no",
-             "--durations=10",
+             "src",                             # doctestdir
              "--cov=pydna",
              "--cov-report=html",
              "--cov-report=xml",
+             "--capture=no",
+             "--durations=10",
              "--import-mode=importlib",
              "--nbval",
              "--current-env",
              "--doctest-modules",
              "--capture=no",
              "--import-mode=importlib",
-             "-vvv"]
+             "-vvv",]
 
-    result_suite = pytest.cmdline.main(args)
+    result_suite = pytest.main(args)
 
     return result_suite
 
