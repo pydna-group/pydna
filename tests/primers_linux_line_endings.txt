@@ -1,8 +1,11 @@
->primer1
+>3_primer
 aaaaaaaa
->primer2
+
+>2_primer
 cccccccc
->primer3
+
+>1_primer
 gggggggg
->primer4
-tttttttt 
+
+>0_primer
+tttttttt
