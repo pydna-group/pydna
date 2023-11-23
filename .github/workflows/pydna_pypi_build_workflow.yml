@@ -4,7 +4,6 @@ on:
     types: [published]
     branches:
       - master
-      - dev_bjorn
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,7 +12,5 @@ jobs:
       - name: Build and publish to pypi
         uses: JRubics/poetry-publish@v1.16
         with:
-          pypi_token: ${{ secrets.TEST_PYPI_TOKEN }}
-          repository_name: "testpypi"
-          repository_url: "https://test.pypi.org/legacy/"
+          pypi_token: ${{ secrets.PYPI_TOKEN }}
           plugins: "poetry-dynamic-versioning[plugin]"
