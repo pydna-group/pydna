@@ -4912,4 +4912,4 @@ primer-screen = ["pyahocorasick"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "c467dc79d1814608214d9fc7bc322213dd471781e36bf2a8992e0a85e3317fcb"
+content-hash = "c149123bec89a58b9af192e1f89bc765e47f47d39805b2ad33bf3e51bef53c0d"
