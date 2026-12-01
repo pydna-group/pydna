@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Changed
+
+- Support opencloning-linkml 2 (`opencloning-linkml>=1,<3`). It removes the annotation step from the
+  model, since annotation tools write their results as features of the sequence.
+
+### Removed
+
+- `AnnotationSource` from `pydna.opencloning_models`, which no longer exists in opencloning-linkml 2.
+
 ## [6.0.0]
 
 ### Changed

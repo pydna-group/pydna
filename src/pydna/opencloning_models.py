@@ -64,7 +64,6 @@ from opencloning_linkml.datamodel import (
     LigationSource as _LigationSource,
     GatewaySource as _GatewaySource,
     GatewayReactionType,
-    AnnotationTool,
     HomologousRecombinationSource as _HomologousRecombinationSource,
     CreLoxRecombinationSource as _CreLoxRecombinationSource,
     PCRSource as _PCRSource,
@@ -83,9 +82,6 @@ from opencloning_linkml.datamodel import (
     GenomeCoordinatesSource as _GenomeCoordinatesSource,
     OligoHybridizationSource as _OligoHybridizationSource,
     PolymeraseExtensionSource as _PolymeraseExtensionSource,
-    AnnotationSource as _AnnotationSource,
-    AnnotationReport as _AnnotationReport,
-    PlannotateAnnotationReport as _PlannotateAnnotationReport,
     ReverseComplementSource as _ReverseComplementSource,
     NCBISequenceSource as _NCBISequenceSource,
     RecombinaseSource as _RecombinaseSource,
@@ -1148,52 +1144,6 @@ class PolymeraseExtensionSource(Source):
         result.seq = result.seq.fill_in()
         result.source = self
         return [result]
-
-
-class AnnotationSource(Source):
-    TARGET_MODEL: ClassVar[Type[_AnnotationSource]] = _AnnotationSource
-    input: list[Union[SourceInput]] = Field(
-        default_factory=list, min_length=1, max_length=1
-    )
-    annotation_tool: AnnotationTool
-    annotation_tool_version: Optional[str] = None
-    annotation_report: Optional[
-        list[_AnnotationReport | _PlannotateAnnotationReport]
-    ] = None
-
-    def validate(self, result: "Dseqrecord") -> None:
-        """Just validates that there is a single input, and that its sequence is the same as the result."""
-        from pydna.dseqrecord import Dseqrecord
-
-        if not isinstance(self.input[0].sequence, Dseqrecord):
-            raise ValueError(
-                f"AnnotationSource input must be a Dseqrecord, got {type(self.input[0].sequence)}"
-            )
-        if self.input[0].sequence.seq != result.seq:
-            raise ValueError("AnnotationSource input sequence does not match result")
-
-    def normalize(self, result: "Dseqrecord") -> "Dseqrecord":
-        from pydna.dseqrecord import Dseqrecord
-
-        input_sequence = self.input[0].sequence
-        if not isinstance(input_sequence, Dseqrecord):
-            raise ValueError(
-                f"AnnotationSource input must be a Dseqrecord, got {type(input_sequence)}"
-            )
-        if input_sequence.seq.seguid() != result.seq.seguid():
-            raise ValueError("AnnotationSource input sequence does not match result")
-        if input_sequence.seq == result.seq:
-            return copy.deepcopy(result)
-        if input_sequence.circular:
-            # synced already handles reverse complementing
-            out_seq = result.synced(input_sequence.seq)
-        else:
-            out_seq = result.reverse_complement()
-        out_source = copy.deepcopy(self)
-        # Here we remove the annotation report, since it referenced original coordinates
-        out_source.annotation_report = []
-        out_seq.source = out_source
-        return out_seq
 
 
 class ReverseComplementSource(Source):
