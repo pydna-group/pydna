@@ -7,7 +7,6 @@ from Bio.Restriction import BsaI, EcoRI, SalI
 from Bio.Seq import reverse_complement
 from Bio.SeqFeature import SimpleLocation
 from opencloning_linkml.datamodel import (
-    AnnotationReport,
     AssemblyFragment as _AssemblyFragment,
     AssemblySource as _AssemblySource,
     Source as _Source,
@@ -53,7 +52,6 @@ from pydna.opencloning_models import (
     SourceInput,
     TextFileSequence,
     UploadedFileSource,
-    AnnotationSource,
     PolymeraseExtensionSource,
     _TARGET_MODEL_REGISTRY,
     _source_input_from_model,
@@ -911,38 +909,6 @@ class ValidateTest(TestCase):
         with self.assertRaises(ValueError):
             copy_hybridization.validate_history()
 
-    def test_validate_annotation(self):
-        source = AnnotationSource(
-            annotation_tool="plannotate",
-            input=[SourceInput(sequence=Dseqrecord("ATGC"))],
-        )
-        annotated_seq = Dseqrecord("ATGC")
-        annotated_seq.add_feature(0, 3, type_="gene", label="gene1")
-        source.validate(annotated_seq)
-
-        # error for different sequence
-        source2 = AnnotationSource(
-            annotation_tool="plannotate",
-            input=[SourceInput(sequence=Dseqrecord("ATG"))],
-        )
-        with self.assertRaises(ValueError) as e:
-            source2.validate(annotated_seq)
-
-        self.assertIn(
-            "AnnotationSource input sequence does not match result", e.exception.args[0]
-        )
-
-        # error for primer
-        source3 = AnnotationSource(
-            annotation_tool="plannotate",
-            input=[SourceInput(sequence=Primer("AATT"))],
-        )
-        with self.assertRaises(ValueError) as e:
-            source3.validate(annotated_seq)
-        self.assertIn(
-            "AnnotationSource input must be a Dseqrecord", e.exception.args[0]
-        )
-
     def test_validate_polymerase_extension(self):
         prev_seq = Dseqrecord(Dseq.from_full_sequence_and_overhangs("ATGC", -1, -1))
         new_seq = Dseqrecord("ATGC")
@@ -1104,50 +1070,6 @@ class NormalizeTest(TestCase):
         copy_golden_gate.source.input[0].sequence = dummy_sequence
         with self.assertRaises(ValueError):
             copy_golden_gate.normalize_history()
-
-    def test_normalize_annotation_source(self):
-        for circular in [True, False]:
-            seq = Dseqrecord("ATTTT", circular=circular)
-            annotation_source = AnnotationSource(
-                annotation_tool="plannotate",
-                input=[SourceInput(sequence=seq)],
-                annotation_report=[AnnotationReport()],
-            )
-            source_no_report = copy.deepcopy(annotation_source)
-            source_no_report.annotation_report = []
-            mods = [
-                copy.deepcopy(seq),
-                seq.reverse_complement(),
-            ]
-            if circular:
-                mods.append(seq.shifted(15).reverse_complement())
-            for i, mod in enumerate(mods):
-                mod.source = annotation_source
-                newseq = mod.normalize_history()
-                self.assertEqual(newseq.seq, seq.seq)
-                if i == 0:
-                    self.assertEqual(newseq.source, annotation_source)
-                else:
-                    self.assertEqual(newseq.source, source_no_report)
-                self.assertEqual(newseq.source.input[0].sequence.seq, seq.seq)
-
-    def test_normalize_annotation_source_errors(self):
-        seq = Dseqrecord("ATTTT")
-        annotation_source = AnnotationSource(
-            annotation_tool="plannotate",
-            input=[SourceInput(sequence=Dseqrecord("AA"))],
-            annotation_report=[AnnotationReport()],
-        )
-        with self.assertRaises(ValueError) as e:
-            annotation_source.normalize(seq)
-        self.assertEqual(
-            str(e.exception), "AnnotationSource input sequence does not match result"
-        )
-
-        annotation_source.input[0].sequence = Primer("AATT")
-        with self.assertRaises(ValueError) as e:
-            annotation_source.normalize(seq)
-        self.assertIn("AnnotationSource input must be a Dseqrecord", str(e.exception))
 
     def test_normalize_cloning_strategy(self):
         # Just tests that this function just calls normalize_history on the sequences
