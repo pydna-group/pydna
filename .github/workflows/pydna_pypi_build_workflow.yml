@@ -5,7 +5,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: github.event.release.target_commitish == 'master'
+    # On this 5.5.x maintenance branch the master-only check is removed, so tags on it can be released.
+    # Releases from master use the workflows of master, not this file.
     steps:
       - uses: actions/checkout@v3
       - name: Build and publish to pypi
