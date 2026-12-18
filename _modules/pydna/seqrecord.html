@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pydna.seqrecord &#8212; pydna 5.5.17.dev27+g18cd84314 documentation</title>
+    <title>pydna.seqrecord &#8212; pydna 5.5.17.dev28+g968ba62b8 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=5f3c3e7c"></script>
+    <script src="../../_static/documentation_options.js?v=c05dcfe8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
@@ -175,7 +175,7 @@
   
   
   
-    <p class="title logo__title">pydna 5.5.17.dev27+g18cd84314 documentation</p>
+    <p class="title logo__title">pydna 5.5.17.dev28+g968ba62b8 documentation</p>
   
 </a></div>
         <div class="sidebar-primary-item"><ul class="navbar-icon-links"
@@ -1139,6 +1139,14 @@
 <div class="viewcode-block" id="ProteinSeqRecord">
 <a class="viewcode-back" href="../../reference/pydna.html#pydna.seqrecord.ProteinSeqRecord">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ProteinSeqRecord</span><span class="p">(</span><span class="n">SeqRecord</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A protein record accepting strings or sequence objects."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fix_attributes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_fix_attributes</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="n">ProteinSeq</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span> <span class="o">=</span> <span class="n">ProteinSeq</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">annotations</span><span class="p">[</span><span class="s2">"molecule_type"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"protein"</span>
+
 <div class="viewcode-block" id="ProteinSeqRecord.reverse_complement">
 <a class="viewcode-back" href="../../reference/pydna.html#pydna.seqrecord.ProteinSeqRecord.reverse_complement">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reverse_complement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
