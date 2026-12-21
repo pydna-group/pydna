@@ -68,6 +68,20 @@ if TYPE_CHECKING:  # pragma: no cover
     from Bio.Restriction import AbstractCut
 
 
+def location_is_fragment_end(location, seq, side: str) -> bool:
+    """True if ``location`` is the sticky end of an already-cut linear ``seq`` (a Dseq).
+
+    Such an end is a real end of the molecule, not a cut site that could have been
+    skipped, so it should not count as partially digested. Blunt ends do not count: a location
+    at the edge of a blunt fragment is a genuine cut site.
+
+    ``side`` is ``"left"`` or ``"right"``.
+    """
+    if side == "left":
+        return seq.left_ovhg != 0 and location_boundaries(location)[0] == 0
+    return seq.right_ovhg != 0 and location_boundaries(location)[1] == len(seq)
+
+
 def gather_overlapping_locations(
     locs: list[Location], fragment_length: int
 ) -> list[tuple[Location, ...]]:
@@ -1906,7 +1920,20 @@ class Assembly:
             gathered = gather_overlapping_locations(locations, len(fragment))
             gathered = [tuple(deduplicate(group, hashable=False)) for group in gathered]
             if not fragment.circular:
-                zipped = zip([(None,)] + gathered, gathered + [(None,)], strict=True)
+                # The edge of an already-cut fragment is a real end, not a cut site that was
+                # skipped, so a location there may start/end the subfragment or go unused (same
+                # reasoning as partially_digested_seqs_in_restriction_ligation_assembly)
+                seq = fragment.seq.reverse_complement() if node < 0 else fragment.seq
+                start, end = (None,), (None,)
+                if gathered and all(
+                    location_is_fragment_end(loc, seq, "left") for loc in gathered[0]
+                ):
+                    start += gathered.pop(0)
+                if gathered and all(
+                    location_is_fragment_end(loc, seq, "right") for loc in gathered[-1]
+                ):
+                    end += gathered.pop()
+                zipped = zip([start] + gathered, gathered + [end], strict=True)
             else:
                 zipped = zip(gathered, gathered[1:] + gathered[:1], strict=True)
             pairs = list()
@@ -2387,12 +2414,10 @@ def partially_digested_seqs_in_restriction_ligation_assembly(
         # it cannot be partially digested
         if (
             inp.left_location is not None
-            and location_boundaries(inp.left_location)[0] == 0
-            and seq.left_ovhg != 0
+            and location_is_fragment_end(inp.left_location, seq, "left")
         ) or (
             inp.right_location is not None
-            and location_boundaries(inp.right_location)[1] == len(seq)
-            and seq.right_ovhg != 0
+            and location_is_fragment_end(inp.right_location, seq, "right")
         ):
             continue
         if (inp.left_location, inp.right_location) not in allowed_pairs:

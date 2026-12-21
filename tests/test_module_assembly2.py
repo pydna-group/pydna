@@ -1608,6 +1608,52 @@ def test_restriction_ligation_assembly_partially_digested():
         assert product_seguids3 == product_seguids
 
 
+def test_restriction_ligation_assembly_precut_fragment_ends():
+    """Fragments that are passed in already digested can be joined at their own ends.
+
+    The end of a pre-cut fragment is a real end, not a cutsite that the enzyme skipped,
+    so only_adjacent_edges must not require it as an intermediate position of the
+    subfragment (see Assembly.assembly_uses_only_adjacent_edges).
+    """
+    pad = "ctgatcgttgcaacgtacgt"
+
+    def fragment(left_overhang, body, right_overhang):
+        """A fragment with BsaI sites pointing inwards, as in oligo pool synthesis."""
+        return Dseqrecord(
+            f"{pad}GGTCTCA{left_overhang}{body}{right_overhang}AGAGACC{pad}"
+        )
+
+    def payload(record):
+        """The part of the fragment between the two BsaI cutsites."""
+        return record.cut(BsaI)[1]
+
+    def fragments(junction):
+        """Three fragments, of which the outer two are passed in already digested."""
+        parts = [
+            fragment("TAAA", "ggcactatcaggtacctgac", "AAAA"),
+            fragment("AAAA", "cttgaccgtatgcaagtcca", junction),
+            fragment(junction, "gaatcgcatgcttacggatc", "TTAG"),
+        ]
+        return [payload(parts[0]), parts[1], payload(parts[2])]
+
+    # The pre-cut fragments are joined on one side only, so their other end (TAAA /
+    # TTAG) is still an overhang in the product.
+    products = assembly.restriction_ligation_assembly(fragments("GGAG"), [BsaI])
+    assert len(products) == 1
+    assert str(products[0].seq) == (
+        "TAAAggcactatcaggtacctgacAAAActtgaccgtatgcaagtccaGGAGgaatcgcatgcttacggatcTTAG"
+    )
+
+    # Here the junction overhang is the reverse complement of the TTAG end of the last
+    # fragment, so that fragment can also be joined inverted: both products are real.
+    products = assembly.restriction_ligation_assembly(fragments("CTAA"), [BsaI])
+    assert len(products) == 2
+    assert [str(p.seq) for p in products] == [
+        "TAAAggcactatcaggtacctgacAAAActtgaccgtatgcaagtccaCTAAgaatcgcatgcttacggatcTTAG",
+        "TAAAggcactatcaggtacctgacAAAActtgaccgtatgcaagtccaCTAAgatccgtaagcatgcgattcTTAG",
+    ]
+
+
 def test_restriction_ligation_assembly_only_adjacent_edges():
     ecori_site = "GAATTC"
     multi_insert = Dseqrecord(f"at{ecori_site}ct{ecori_site}gt{ecori_site}ta")
