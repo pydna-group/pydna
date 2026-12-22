@@ -15,7 +15,7 @@ from opencloning_linkml.datamodel import (
 )
 from pydantic import BaseModel, ValidationError
 
-from pydna.assembly import (
+from pydna.assembly2 import (
     cre_lox_excision_or_inversion,
     cre_lox_integration,
     crispr_integration,

@@ -21,7 +21,7 @@ from sgffp.models.history import (
 )
 from pydna.dseq import Dseq
 import re
-from pydna.assembly import (
+from pydna.assembly2 import (
     gibson_assembly,
     pcr_assembly,
     restriction_ligation_assembly,

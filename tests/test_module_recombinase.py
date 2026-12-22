@@ -2,7 +2,7 @@ import pytest
 from Bio.SeqFeature import SimpleLocation
 from pydna.dseqrecord import Dseqrecord
 from pydna.dseq import Dseq
-from pydna.assembly import (
+from pydna.assembly2 import (
     Assembly,
     recombinase_excision,
     recombinase_integration,
